@@ -156,6 +156,11 @@ export default function App() {
   const handleSend = async () => {
     const text = userInput.trim();
     if (!text || !isChatVisible || isThinking) return;
+    console.info('[Mapegy chat] UI submit triggered', {
+      phase,
+      expectedField,
+      textPreview: text.slice(0, 80),
+    });
 
     setUserInput('');
     const nextHistory: ChatMessage[] = [...chatHistory, userMessage(text)];
@@ -472,7 +477,10 @@ export default function App() {
                       />
                       <motion.button
                         type="button"
-                        onClick={() => void handleSend()}
+                        onClick={() => {
+                          console.info('[Mapegy chat] Send button clicked');
+                          void handleSend();
+                        }}
                         disabled={!userInput.trim() || isThinking}
                         whileHover={{ scale: 1.03 }}
                         whileTap={{ scale: 0.97 }}

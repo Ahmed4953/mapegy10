@@ -35,10 +35,6 @@ export default defineConfig(({mode}) => {
   const n8nProxy = n8nStrategyProxy(env.VITE_N8N_WEBHOOK_URL ?? '');
   return {
     plugins: [react(), tailwindcss()],
-    define: {
-      'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY),
-      'process.env.OPENAI_API_KEY': JSON.stringify(env.OPENAI_API_KEY),
-    },
     optimizeDeps: {
       exclude: ['@google/genai'],
     },
@@ -56,11 +52,17 @@ export default defineConfig(({mode}) => {
       // Fixed port so the URL does not jump (e.g. 3000 → 3001) when another app uses 3000.
       // If startup fails with "Port already in use", close the other dev server or process on this port.
       port: 3000,
-      strictPort: true,
+      strictPort: false,
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modifyâfile watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',
-      proxy: n8nProxy ?? {},
+      proxy: {
+        '/api': {
+          target: 'http://localhost:3002',
+          changeOrigin: true,
+        },
+        ...n8nProxy,
+      },
     },
   };
 });
